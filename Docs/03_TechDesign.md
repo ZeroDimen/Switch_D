@@ -165,6 +165,7 @@ Player [Layer: Player]
 |---|---|---|
 | 투영 | Perspective (FOV 50) | Orthographic, size = 270 / 16 / 2 = **8.4375** |
 | Culling Mask | View3D (+UI 제외) | View2D |
+| 그림자 / 후처리 | 켬 (실시간 그림자, SSAO) | **끔** — `renderShadows = false`, `renderPostProcessing = false`, 렌더러 `PC_Renderer_2D` (PC_Renderer 복사본에서 SSAO 끔, 에디터 메뉴가 자동 생성) |
 | 출력 | 화면 | **RenderTexture 480×270** (Filter: Point, 깊이 버퍼 포함) |
 | 이동 | 3인칭 궤도 카메라 (마우스), 벽 충돌 시 당김 | 플레이어 추적, 위치를 1/16 유닛 단위로 반올림(픽셀 스냅) |
 | 방향 | 자유 | `ProjectionAxis.Forward` 고정 |
@@ -203,6 +204,8 @@ outColor = lerp(color.rgb, outColor, _Strength);           // 전환 연출용 (
 - [ ] Cam2D 위치 픽셀 스냅, 스프라이트 위치도 1/16 그리드
 - [ ] RenderTexture Point 필터, 안티에일리어싱 끔
 - [ ] Cam2D에 후처리 끄기 (블룸 등이 도트를 뭉갬)
+- [ ] Cam2D 그림자 끄기 + SSAO 없는 2D 전용 렌더러 (`PC_Renderer_2D`) — **프로토타입에 적용 완료**
+- [ ] 스프라이트 머티리얼은 Unlit (조명·그림자 영향 없음)
 - [ ] 흑백 4톤 필터가 RT 해상도에서 적용되는지 (확대 후 적용 금지)
 
 ## 8. 전환 연출 (TransitionDirector)
@@ -315,3 +318,4 @@ Unity Test Framework (이미 설치됨)로 핵심 규칙만 자동화한다.
 |---|---|---|
 | 2026-11-26 | 0.1 | 최초 작성 |
 | 2026-11-26 | 0.2 | 2D 흑백 4톤 필터(7.3) 추가, 전환 연출 갱신 |
+| 2026-11-26 | 0.3 | 2D 카메라 그림자·SSAO 끔, 2D 전용 렌더러 (7.1, 7.4) |

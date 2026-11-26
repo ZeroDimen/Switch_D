@@ -227,4 +227,21 @@ namespace SwitchD.Tests
             Assert.IsFalse(vine.ContainsProjected(new Vector3(9.63f, 6.5f, 0f), 0.35f, axis), "꼭대기보다 위면 X");
         }
     }
+
+    // ----------------------------------------------------------------------
+    // H1/H2 2D 전용 위험 (깊이 무시 판정)
+    // ----------------------------------------------------------------------
+    public class HazardTests
+    {
+        [Test]
+        public void 시점2D에서는_깊이가_달라도_화면상_겹치면_닿은_것이다()
+        {
+            var hazard = new Bounds(new Vector3(8f, 1.5f, 6.5f), new Vector3(2f, 3f, 3f)); // x 7~9, 깊이 5~8
+            var axis = ProjectionAxis.Default;
+
+            Assert.IsTrue(Hazard.Overlaps2D(new Vector3(8f, 0f, -7f), 0.35f, hazard, axis), "깊이 -7이어도 x가 겹치면 닿음");
+            Assert.IsTrue(Hazard.Overlaps2D(new Vector3(6.7f, 0f, 0f), 0.35f, hazard, axis), "가장자리 + 반경");
+            Assert.IsFalse(Hazard.Overlaps2D(new Vector3(6.5f, 0f, 0f), 0.35f, hazard, axis), "반경보다 멀면 안 닿음");
+        }
+    }
 }

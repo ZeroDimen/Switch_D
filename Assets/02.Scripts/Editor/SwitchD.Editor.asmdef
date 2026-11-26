@@ -2,7 +2,9 @@
     "name": "SwitchD.Editor",
     "rootNamespace": "SwitchD.EditorTools",
     "references": [
-        "SwitchD"
+        "SwitchD",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [
         "Editor"

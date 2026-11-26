@@ -12,7 +12,7 @@ namespace SwitchD.EditorTools
     /// <summary>
     /// T29 회색 박스 퍼즐 방 생성 (설계: Docs/05_PuzzleRooms.md).
     /// 메뉴: Switch_D > 스테이지 1 그레이박스 생성
-    /// Stage01_Graybox 씬을 만들거나 열고, [Stage01_Rooms] 아래에 방 6개를 다시 만든다.
+    /// Stage01_Graybox 씬을 만들거나 열고, [Stage01_Rooms] 아래에 방 7개를 다시 만든다.
     ///
     /// 좌표 규칙: 1칸 = 1m, 코스는 +X로 진행, 2D 카메라는 +Z를 바라봄 (깊이 = z).
     /// 각 방은 로컬 x=0에서 시작하며 바닥 윗면 y=0, 깊이 범위 z -9 ~ 9.
@@ -22,12 +22,12 @@ namespace SwitchD.EditorTools
     {
         const string ScenePath = "Assets/01.Scenes/Stage01_Graybox.unity";
         const string RootName = "[Stage01_Rooms]";
-        const float Marker2DDepth = -9.8f; // 2D 전용 표시물을 모든 물체보다 앞에 두는 깊이
+        const float Marker2DDepth = -16f; // 2D 전용 표시물을 모든 물체보다 앞에 두는 깊이 (가장 앞 발판 z -15보다 앞)
 
         struct Mats
         {
             public SandboxBuilder.Materials Base;
-            public Material Building, Piece, Blocker, Vine, NoSwitch, Box;
+            public Material Building, Piece, Blocker, Vine, NoSwitch, Box, Thorn, FlowerBed, Soil, Pigeon, Shadow;
         }
 
         [MenuItem("Switch_D/스테이지 1 그레이박스 생성", priority = 21)]
@@ -50,6 +50,11 @@ namespace SwitchD.EditorTools
                 Vine = SandboxBuilder.GetOrCreateMaterial("M_Debug_Vine", new Color(0.30f, 0.70f, 0.32f)),
                 NoSwitch = SandboxBuilder.GetOrCreateMaterial("M_Debug_NoSwitch", new Color(0.62f, 0.30f, 0.85f)),
                 Box = SandboxBuilder.GetOrCreateMaterial("M_Debug_Box", new Color(0.78f, 0.52f, 0.28f)),
+                Thorn = SandboxBuilder.GetOrCreateMaterial("M_Debug_Thorn2D", new Color(0.15f, 0.05f, 0.08f)),
+                FlowerBed = SandboxBuilder.GetOrCreateMaterial("M_Debug_FlowerBed", new Color(0.95f, 0.60f, 0.75f)),
+                Soil = SandboxBuilder.GetOrCreateMaterial("M_Debug_Soil", new Color(0.45f, 0.33f, 0.24f)),
+                Pigeon = SandboxBuilder.GetOrCreateMaterial("M_Debug_Pigeon", new Color(0.60f, 0.62f, 0.68f)),
+                Shadow = SandboxBuilder.GetOrCreateMaterial("M_Debug_Shadow2D", new Color(0.08f, 0.06f, 0.12f)),
             };
 
             var old = GameObject.Find(RootName);
@@ -65,6 +70,7 @@ namespace SwitchD.EditorTools
             rooms.Add(Room4_GraffitiWall(root, m, ref ox));
             rooms.Add(Room5_Construction(root, m, ref ox));
             rooms.Add(Room6_Warehouse(root, m, ref ox));
+            rooms.Add(Room7_ThornGarden(root, m, ref ox));
 
             var player = SandboxBuilder.PlacePlayer(m.Base, rooms[0].SpawnPosition);
             var cam3D = SandboxBuilder.SetupCamera(player);
@@ -148,27 +154,29 @@ namespace SwitchD.EditorTools
         }
 
         // ==================================================================
-        // 방 4. 낙서 벽 (W2 덩굴 + P3 납작한 계단)
-        //  깊이 전체를 막는 6m 벽. 벽의 덩굴 낙서는 2D에서 진짜 덩굴 → 오른다.
+        // 방 4. 먼 곳의 덩굴 (W2 덩굴 + P3 납작한 계단)
+        //  깊이 전체를 막는 6m 벽. 덩굴은 3D로는 닿을 수 없는 뒤쪽 건물(바닥 끝에서 3m 떨어짐)에 있다.
+        //  2D로 보면 그 건물이 벽과 겹쳐져, 덩굴이 벽 앞에 붙어 있는 것처럼 보이고 오를 수 있다.
         //  벽 위에서 흩어진 발판(깊이 다름)이 2D에서는 2칸씩 오르는 계단 → 높은 출구로.
         // ==================================================================
         static Room Room4_GraffitiWall(GameObject root, Mats m, ref float ox)
         {
             const float width = 24f;
-            var r = NewRoom(root, 4, "4. 낙서 벽",
-                "벽에 그려진 덩굴… 판타지에서는 진짜일지도? (2D에서 W로 오르기 / Space로 뛰어내리기)", ox, width);
+            var r = NewRoom(root, 4, "4. 먼 곳의 덩굴",
+                "저 멀리 뒤쪽 건물의 덩굴… 3D로는 닿지 않는다. 옆에서 보면? (2D에서 W로 오르기 / Space로 뛰어내리기)", ox, width);
 
             B(r, ox, "StartGround", 0, -1, -8, 10, 1, 16, m.Base.Ground);
-            B(r, ox, "Wall", 10, -6, -8, 2, 12, 16, m.Building); // y -6~6, 깊이 전체
+            B(r, ox, "Wall", 10, -6, -8, 2, 12, 16, m.Building);                  // y -6~6, z -8~8
+            B(r, ox, "BackBuilding_Vine", 10, -6, 11, 2, 12, 2, m.Building);      // y -6~6, z 11~13 (바닥 끝 z=8에서 3m 떨어짐)
 
-            // 덩굴: 3D에서는 벽 앞면의 얇은 그림, 2D에서는 맨 앞 깊이에 표시 + 오르기 영역
-            var vine = new GameObject("Vine_Graffiti");
+            // 덩굴: 3D에서는 뒤쪽 건물 왼쪽 면에 (손이 닿지 않음), 2D에서는 맨 앞 깊이에 표시 + 오르기 영역
+            var vine = new GameObject("Vine_FarBuilding");
             vine.transform.SetParent(r.transform, false);
-            vine.transform.position = new Vector3(ox + 9.65f, 0f, 0f);
+            vine.transform.position = new Vector3(ox + 9.65f, 0f, 12f);
             var climb = vine.AddComponent<Climbable2D>();
             climb.center = new Vector3(0f, 3f, 0f);
             climb.size = new Vector3(0.7f, 6f, 2f);
-            Visual(vine, "Graffiti3D", GameLayers.View3D, new Vector3(ox + 9.95f, 0f, -1f), new Vector3(0.05f, 6f, 2f), m.Vine);
+            Visual(vine, "Vine3D", GameLayers.View3D, new Vector3(ox + 9.8f, 0f, 11.2f), new Vector3(0.2f, 6f, 1.6f), m.Vine);
             Visual(vine, "Vine2D", GameLayers.View2D, new Vector3(ox + 9.3f, 0f, Marker2DDepth), new Vector3(0.7f, 6f, 0.05f), m.Vine);
 
             // 납작한 계단: 3D에서는 깊이가 제각각, 2D에서는 2칸씩 오르는 계단
@@ -239,6 +247,117 @@ namespace SwitchD.EditorTools
 
             ox += width;
             return r;
+        }
+
+        // ==================================================================
+        // 방 7. 가시 화단 (H1 가시 덤불 + H2 그림자 순찰자) — 2D는 지름길이지만 위험하다
+        //  ① 유리문(3D 전용) 바로 뒤에 가시 덤불(2D 전용 위험) → 유리문은 2D로, 덤불은 3D로 (전환 틈 약 2m)
+        //  ② 넓은 구덩이: 아주 먼 깊이의 발판 3개 → 2D로만 건넘. 그 위를 그림자 순찰자가 왕복 → 점프로 넘기
+        //  ③ 앞쪽 화단의 가시 덤불 밭(2D 전용 위험) → 착지 직후 3D로 바꿔 화단 옆으로 통과
+        //  3D에서 덤불은 키 작은 화단, 순찰자는 비둘기 (둘 다 무해).
+        // ==================================================================
+        static Room Room7_ThornGarden(GameObject root, Mats m, ref float ox)
+        {
+            const float width = 30f;
+            var r = NewRoom(root, 7, "7. 가시 화단",
+                "판타지(2D)에는 판타지의 위험이 있다. 2D에서는 모든 깊이의 위험이 한 줄에 겹친다!", ox, width);
+
+            B(r, ox, "Ground_1", 0, -1, -8, 12, 1, 16, m.Base.Ground);
+            ThreeDOnly(B(r, ox, "GlassDoor", 4, 0, -9, 0.4f, 4, 18, m.Base.Glass));
+            ThornBush(r, ox, "ThornBush_Back", 7, 2, 3, 5, 3, m);                 // x 7~9, 3D 화단은 z 5~8 (뒤쪽)
+
+            B(r, ox, "FarStep_1", 12, -1, 13, 3, 1, 2, m.Piece);   // x 12~15, z  13~15
+            B(r, ox, "FarStep_2", 15, -1, -15, 2, 1, 2, m.Piece);  // x 15~17, z -15~-13
+            B(r, ox, "FarStep_3", 17, -1, 13, 3, 1, 2, m.Piece);   // x 17~20, z  13~15
+            ShadowPatroller(r, ox, 12.6f, 19.4f, 13.5f, m);
+
+            B(r, ox, "Ground_2", 20, -1, -8, 10, 1, 16, m.Base.Ground);
+            ThornBush(r, ox, "ThornField_Front", 22, 4, 3, -8, 3, m);              // x 22~26, 3D 화단은 z -8~-5 (앞쪽)
+
+            ox += width;
+            return r;
+        }
+
+        /// <summary>
+        /// 가시 덤불 (H1): 2D에서만 위험 (높이 h, 화면상 x ~ x+w). 3D에서는 깊이 z0 ~ z0+d의 키 작은 화단 (무해, 통과 가능).
+        /// </summary>
+        static void ThornBush(Room r, float ox, string name, float x, float w, float h, float z0, float d, Mats m)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(r.transform, false);
+            go.transform.position = new Vector3(ox + x, 0f, z0);
+            var hz = go.AddComponent<Hazard>();
+            hz.activeIn2D = true;
+            hz.activeIn3D = false;
+            hz.center = new Vector3(w * 0.5f, h * 0.5f, d * 0.5f);
+            hz.size = new Vector3(w, h, d);
+
+            // 3D: 흙 화단 + 작은 꽃들 (무해). 2D에서는 숨김
+            var bed = new GameObject("FlowerBed3D");
+            bed.transform.SetParent(go.transform, false);
+            Visual(bed, "Soil", GameLayers.View3D, new Vector3(ox + x, 0f, z0), new Vector3(w, 0.3f, d), m.Soil);
+            int i = 0;
+            for (float fx = 0.3f; fx < w - 0.1f; fx += 0.6f)
+            {
+                for (float fz = 0.3f; fz < d - 0.1f; fz += 0.6f, i++)
+                {
+                    float fh = 0.18f + (i % 3) * 0.08f;
+                    Visual(bed, "Flower", GameLayers.View3D, new Vector3(ox + x + fx - 0.1f, 0.3f, z0 + fz - 0.1f),
+                        new Vector3(0.2f, fh, 0.2f), i % 2 == 0 ? m.FlowerBed : m.Base.PlayerScarf);
+                }
+            }
+            bed.AddComponent<ViewOnlyVisual>().showIn2D = false;
+
+            // 2D: 가시 덤불 실루엣 (몸통 + 위쪽·옆쪽 가시). 맨 앞 깊이에 표시
+            var thorns = new GameObject("Thorns2D");
+            thorns.transform.SetParent(go.transform, false);
+            const float spike = 0.42f;                 // 회전한 정사각형(마름모) 크기
+            float bodyTop = h - spike * 0.7f;
+            Visual(thorns, "Body", GameLayers.View2D, new Vector3(ox + x + 0.1f, 0f, Marker2DDepth), new Vector3(w - 0.2f, bodyTop, 0.05f), m.Thorn);
+            for (float sx = 0.25f; sx <= w - 0.2f; sx += 0.5f)
+                Spike(thorns, new Vector3(ox + x + sx, bodyTop, Marker2DDepth), spike, m.Thorn);
+            for (float sy = 0.5f; sy < bodyTop; sy += 0.7f)
+            {
+                Spike(thorns, new Vector3(ox + x + 0.1f, sy, Marker2DDepth), spike * 0.8f, m.Thorn);
+                Spike(thorns, new Vector3(ox + x + w - 0.1f, sy, Marker2DDepth), spike * 0.8f, m.Thorn);
+            }
+        }
+
+        /// <summary>2D용 가시 하나 (z축으로 45° 돌린 얇은 정사각형 = 마름모).</summary>
+        static void Spike(GameObject parent, Vector3 center, float size, Material mat)
+        {
+            var v = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            v.name = "Spike";
+            v.layer = GameLayers.View2D;
+            Object.DestroyImmediate(v.GetComponent<Collider>());
+            v.transform.SetParent(parent.transform, false);
+            v.transform.SetPositionAndRotation(center + new Vector3(0f, 0f, 0.025f), Quaternion.Euler(0f, 0f, 45f));
+            v.transform.localScale = new Vector3(size, size, 0.05f);
+            v.GetComponent<MeshRenderer>().sharedMaterial = mat;
+        }
+
+        /// <summary>그림자 순찰자 (H2): 2D에서만 위험한 1×1 그림자가 x1~x2를 왕복. 3D에서는 깊이 z의 비둘기.</summary>
+        static void ShadowPatroller(Room r, float ox, float x1, float x2, float z, Mats m)
+        {
+            var go = new GameObject("ShadowPatroller");
+            go.transform.SetParent(r.transform, false);
+            go.transform.position = new Vector3(ox + x1, 0f, z);
+
+            var hz = go.AddComponent<Hazard>();
+            hz.activeIn2D = true;
+            hz.activeIn3D = false;
+            hz.center = new Vector3(0f, 0.5f, 0f);
+            hz.size = new Vector3(1f, 1f, 1f);
+
+            var patrol = go.AddComponent<Patroller>();
+            patrol.pointA = Vector3.zero;
+            patrol.pointB = new Vector3(x2 - x1, 0f, 0f);
+            patrol.speed = 2.5f;
+            patrol.waitTime = 0.4f;
+
+            var pigeon = Visual(go, "Pigeon3D", GameLayers.View3D, new Vector3(ox + x1 - 0.2f, 0f, z - 0.2f), new Vector3(0.4f, 0.35f, 0.4f), m.Pigeon);
+            pigeon.AddComponent<ViewOnlyVisual>().showIn2D = false;
+            Visual(go, "Shadow2D", GameLayers.View2D, new Vector3(ox + x1 - 0.5f, 0f, Marker2DDepth), new Vector3(1f, 1f, 0.05f), m.Shadow);
         }
 
         // ==================================================================

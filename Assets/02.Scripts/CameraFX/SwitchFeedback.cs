@@ -1,5 +1,6 @@
 using SwitchD.Core;
 using SwitchD.Player;
+using SwitchD.World;
 using UnityEngine;
 
 namespace SwitchD.CameraFX
@@ -36,6 +37,7 @@ namespace SwitchD.CameraFX
         {
             modes = ViewModeManager.Instance;
             if (modes != null) modes.SwitchRejected += OnSwitchRejected;
+            Hazard.PlayerHit += OnHazardHit;
 
             audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
@@ -51,6 +53,13 @@ namespace SwitchD.CameraFX
         void OnDestroy()
         {
             if (modes != null) modes.SwitchRejected -= OnSwitchRejected;
+            Hazard.PlayerHit -= OnHazardHit;
+        }
+
+        void OnHazardHit(Hazard hazard)
+        {
+            shakeTimer = shakeDuration * 1.5f;
+            if (rejectClip != null) audioSource.PlayOneShot(rejectClip, volume);
         }
 
         void OnSwitchRejected(ViewMode next, string reason)

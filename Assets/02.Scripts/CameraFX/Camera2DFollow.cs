@@ -1,6 +1,7 @@
 using SwitchD.Core;
 using SwitchD.World;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace SwitchD.CameraFX
 {
@@ -8,6 +9,7 @@ namespace SwitchD.CameraFX
     /// 2D 정사영 카메라 (T15). ProjectionAxis.Forward 방향을 바라보며 플레이어를 좌우·상하로 따라간다.
     /// 위치는 1/PPU 단위로 반올림해 도트가 흔들리지 않게 한다.
     /// 지금은 임시로 3D 모델(View3D)도 렌더링한다 → 도트 스프라이트(View2D)가 생기면 끈다.
+    /// 2D 화면에는 그림자·후처리를 그리지 않는다 (아트 가이드 3.2: 평면 도트). SSAO는 2D 전용 렌더러에서 꺼져 있음.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class Camera2DFollow : MonoBehaviour
@@ -37,6 +39,14 @@ namespace SwitchD.CameraFX
             cam = GetComponent<Camera>();
             cam.orthographic = true;
             cam.orthographicSize = referenceHeight / (float)pixelsPerUnit * 0.5f;
+
+            // 2D: 그림자·후처리 없음
+            var data = cam.GetUniversalAdditionalCameraData();
+            if (data != null)
+            {
+                data.renderShadows = false;
+                data.renderPostProcessing = false;
+            }
         }
 
         void OnEnable()

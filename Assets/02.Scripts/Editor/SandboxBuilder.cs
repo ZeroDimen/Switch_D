@@ -1,13 +1,11 @@
 using System.IO;
 using SwitchD.CameraFX;
 using SwitchD.Core;
-using SwitchD.DebugTools;
 using SwitchD.Player;
 using SwitchD.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace SwitchD.EditorTools
 {
@@ -315,6 +313,14 @@ namespace SwitchD.EditorTools
             cam.cullingMask = (1 << GameLayers.View2D) | (1 << GameLayers.View3D);
             cam.enabled = false;
 
+            // 2D: 그림자·후처리·SSAO 없음 (아트 가이드 3.2, TechDesign 7.1)
+            var camData = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(cam);
+            camData.renderShadows = false;
+            camData.renderPostProcessing = false;
+            int rendererIndex = Rendering2DSetup.EnsureRenderer2D();
+            if (rendererIndex >= 0) camData.SetRenderer(rendererIndex);
+            EditorUtility.SetDirty(camData);
+
             var follow = go.GetComponent<Camera2DFollow>();
             if (follow == null) follow = Undo.AddComponent<Camera2DFollow>(go);
             follow.target = player.transform;
@@ -341,7 +347,7 @@ namespace SwitchD.EditorTools
             mgr.camera2D = cam2D;
 
             if (go.GetComponent<ProjectionColliderBuilder>() == null) Undo.AddComponent<ProjectionColliderBuilder>(go);
-            if (go.GetComponent<DebugOverlay>() == null) Undo.AddComponent<DebugOverlay>(go);
+            if (go.GetComponent<SwitchD.DebugTools.DebugOverlay>() == null) Undo.AddComponent<SwitchD.DebugTools.DebugOverlay>(go);
             if (go.GetComponent<SwitchFeedback>() == null) Undo.AddComponent<SwitchFeedback>(go);
             if (withRooms)
             {
@@ -386,14 +392,14 @@ namespace SwitchD.EditorTools
             mat = new Material(shader);
             mat.SetFloat("_Surface", 1f); // Transparent
             mat.SetFloat("_Blend", 0f);   // Alpha
-            mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
-            mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
-            mat.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
-            mat.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            mat.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
+            mat.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
             mat.SetFloat("_ZWrite", 0f);
             mat.SetOverrideTag("RenderType", "Transparent");
             mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            mat.renderQueue = (int)RenderQueue.Transparent;
+            mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
             mat.SetColor("_BaseColor", color);
             mat.SetFloat("_Smoothness", 0.8f);
             AssetDatabase.CreateAsset(mat, path);

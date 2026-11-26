@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/01.Scenes/Boot.unity
     guid: 098a7519360c36f41920b28334486af7
   - enabled: 1
+    path: Assets/01.Scenes/Stage01_Graybox.unity
+    guid: 1f46e37a97124604dbfb39674d3793b6
+  - enabled: 1
     path: Assets/01.Scenes/Sandbox_Projection.unity
     guid: 4d30cf29b3ac4ad4a8b4bbd0155ecf2b
   - enabled: 0

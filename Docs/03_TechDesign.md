@@ -170,6 +170,7 @@ Player [Layer: Player]
 | 방향 | 자유 | `ProjectionAxis.Forward` 고정 |
 
 - Cam2D의 RenderTexture는 Screen Space 캔버스의 `RawImage`로 화면 전체에 출력 (정수 배율 + 레터박스는 `PixelRenderTarget` 스크립트에서 계산).
+- 이 `RawImage`의 머티리얼이 **흑백 4톤 필터**(7.3)를 적용한다.
 - 비활성 모드의 카메라는 `enabled = false`로 꺼서 비용 절약 (전환 연출 중에만 둘 다 켬).
 
 ### 7.2 2D 스프라이트 정렬과 깊이 톤
@@ -178,11 +179,31 @@ Player [Layer: Player]
 - 깊이 톤(아트 가이드 3.3): `DepthTint`가 플레이어 깊이 기준으로 각 스프라이트의 색을 `MaterialPropertyBlock`으로 조정. 착지 시(깊이 스냅 후)에만 갱신.
 - 스프라이트 머티리얼: URP `Sprite-Unlit-Default`.
 
-### 7.3 2D 도트 품질 체크리스트
+### 7.3 2D 흑백 4톤 필터 (Grayscale4Tone)
+
+GDD 4.4 / 아트 가이드 3.2.1 구현.
+
+```hlsl
+// 입력: 480×270 RenderTexture (Point 샘플링)
+float  L   = dot(color.rgb, float3(0.299, 0.587, 0.114)); // 밝기
+int    idx = min(3, (int)floor(saturate(L) * 4));          // 0~3 단계
+float3 outColor = _Tone[idx];                              // 4톤 팔레트
+outColor = lerp(color.rgb, outColor, _Strength);           // 전환 연출용 (0=원본, 1=흑백)
+```
+
+- **저해상도 RT 단계에서** 처리 → 화면에 확대되기 전 픽셀 단위로 확정되어 경계가 번지지 않음.
+- 팔레트는 머티리얼 프로퍼티 `_Tone0~3` (아트 가이드 3.2.1 값). 나중에 바꿀 때 셰이더 수정 불필요.
+- `_Strength`를 전환 연출(8장)에서 0→1(3D→2D), 1→0(2D→3D)으로 애니메이션.
+- 깊이 톤(7.2 DepthTint)은 필터 **이전**에 스프라이트 밝기를 올려 처리 → 필터가 한 톤 위로 양자화.
+- 구현: Shader Graph(Unlit, UI) 또는 간단한 HLSL. 파일: `Assets/05.Shaders/Grayscale4Tone.shadergraph`.
+- 프로토타입 단계(지금)는 2D 카메라가 3D 모델을 임시로 그리므로, 필터를 미리 붙여 보면 "흑백 2D" 느낌을 일찍 확인할 수 있다 (M3 이전 선택 사항).
+
+### 7.4 2D 도트 품질 체크리스트
 - [ ] 스프라이트 Import: PPU 16, Point, Compression None, Pivot Bottom
 - [ ] Cam2D 위치 픽셀 스냅, 스프라이트 위치도 1/16 그리드
 - [ ] RenderTexture Point 필터, 안티에일리어싱 끔
 - [ ] Cam2D에 후처리 끄기 (블룸 등이 도트를 뭉갬)
+- [ ] 흑백 4톤 필터가 RT 해상도에서 적용되는지 (확대 후 적용 금지)
 
 ## 8. 전환 연출 (TransitionDirector)
 
@@ -190,7 +211,7 @@ Player [Layer: Player]
 |---|---|---|
 | 0.00 | `Time.timeScale = 0`, 입력 잠금 | 연출은 `unscaledDeltaTime` 사용 |
 | 0.00~0.25 | Cam3D가 2D 방향 측면으로 회전·이동, 원근→정사영 | 투영 행렬 보간: `Matrix4x4` 각 요소 Lerp (원근 ↔ 정사영) |
-| 0.20~0.40 | 모자이크 증가 + 팔레트 쪽으로 색 이동 | URP **Full Screen Pass Renderer Feature** + Shader Graph 모자이크 셰이더 (`_CellSize`, `_Blend` 애니메이션) |
+| 0.20~0.40 | 모자이크 증가 + **흑백 필터 `_Strength` 0→1** (색이 빠짐) | URP **Full Screen Pass Renderer Feature** + Shader Graph 모자이크 셰이더 (`_CellSize`, `_Blend` 애니메이션) |
 | 0.40 | Cam3D 끄고 Cam2D RenderTexture 표시 | |
 | 0.40~0.50 | 모자이크 감소하며 도트 화면 정착 | 같은 셰이더를 2D 출력 위에 적용 |
 | 0.50 | `timeScale = 1`, 입력 해제, 쿨다운 0.2s | `OnViewModeChanged` 발생 |
@@ -254,7 +275,7 @@ Switch_D/
    ├─ 04.Art/
    │   ├─ 3D/  Models/, Materials/, Textures/(팔레트)
    │   └─ 2D/  Sprites/, Animations/, Palettes/
-   ├─ 05.Shaders/   Mosaic.shadergraph, PaletteShift.shadergraph
+   ├─ 05.Shaders/   Mosaic.shadergraph, Grayscale4Tone.shadergraph
    ├─ 06.Audio/     BGM/, SFX/
    ├─ 07.Data/      DimensionPresets/, StageData/
    └─ Settings/     (URP 에셋)
@@ -293,3 +314,4 @@ Unity Test Framework (이미 설치됨)로 핵심 규칙만 자동화한다.
 | 날짜 | 버전 | 내용 |
 |---|---|---|
 | 2026-11-26 | 0.1 | 최초 작성 |
+| 2026-11-26 | 0.2 | 2D 흑백 4톤 필터(7.3) 추가, 전환 연출 갱신 |

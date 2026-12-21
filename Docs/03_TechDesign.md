@@ -196,7 +196,16 @@ outColor = lerp(color.rgb, outColor, _Strength);           // 전환 연출용 (
 - 팔레트는 머티리얼 프로퍼티 `_Tone0~3` (아트 가이드 3.2.1 값). 나중에 바꿀 때 셰이더 수정 불필요.
 - `_Strength`를 전환 연출(8장)에서 0→1(3D→2D), 1→0(2D→3D)으로 애니메이션.
 - 깊이 톤(7.2 DepthTint)은 필터 **이전**에 스프라이트 밝기를 올려 처리 → 필터가 한 톤 위로 양자화.
-- 구현: Shader Graph(Unlit, UI) 또는 간단한 HLSL. 파일: `Assets/05.Shaders/Grayscale4Tone.shadergraph`.
+- 구현 `[완료]`: HLSL 셰이더 `Assets/05.Shaders/Grayscale4Tone.shader` (`SwitchD/Grayscale4Tone`), 머티리얼 `M_Grayscale4Tone.mat`. 경계 밝기는 `_Thresholds` (기본 0.25 / 0.5 / 0.75, 감마 공간 밝기 기준).
+- 출력 `[완료]`: `PixelRenderTarget` (Camera2D에 부착) — 480×270 RT, 정수 배율 RawImage, 검은 레터박스. 출력 캔버스는 실행 중에만 생성.
+
+### 7.3.1 2D 스프라이트 배치 `[완료, 임시 타일]`
+- 블록마다 2D 화면 크기(가로×높이)에 맞춰 도트 타일을 반복(Tiled)해 깐다: 맨 윗줄 = 윗면 타일, 나머지 = 채움 타일.
+- 스프라이트는 블록 **앞면 깊이**에 놓고, 2D 카메라가 깊이 순서대로 겹쳐 그린다. 정렬 순서: 지형 0 / 표시물(덩굴·가시·그림자) 10 / 플레이어 100.
+- 외형 종류(TileStyle): Ground(흙·풀), Stone(성벽), Wood(판자), Dark(막는 기둥), Chest(상자). 그레이박스 색(머티리얼)으로 자동 선택.
+- 2D 카메라는 이제 **View2D만** 그린다 (3D 모델 임시 렌더 종료).
+- 코드: `Editor/Sprite2DKit.cs`, `Editor/SpriteImportRules.cs`(임포트 자동 설정), `Player/PlayerSprite2D.cs`.
+- 남은 일: 깊이 톤(먼 물체 한 톤 밝게, DepthTint), 플레이어 애니메이션(T38), 정식 타일(T37), 4방향 회전 시 축별 배치.
 - 프로토타입 단계(지금)는 2D 카메라가 3D 모델을 임시로 그리므로, 필터를 미리 붙여 보면 "흑백 2D" 느낌을 일찍 확인할 수 있다 (M3 이전 선택 사항).
 
 ### 7.4 2D 도트 품질 체크리스트
@@ -278,7 +287,7 @@ Switch_D/
    ├─ 04.Art/
    │   ├─ 3D/  Models/, Materials/, Textures/(팔레트)
    │   └─ 2D/  Sprites/, Animations/, Palettes/
-   ├─ 05.Shaders/   Mosaic.shadergraph, Grayscale4Tone.shadergraph
+   ├─ 05.Shaders/   Grayscale4Tone.shader, M_Grayscale4Tone.mat, (Mosaic — T41)
    ├─ 06.Audio/     BGM/, SFX/
    ├─ 07.Data/      DimensionPresets/, StageData/
    └─ Settings/     (URP 에셋)
@@ -319,3 +328,4 @@ Unity Test Framework (이미 설치됨)로 핵심 규칙만 자동화한다.
 | 2026-11-26 | 0.1 | 최초 작성 |
 | 2026-11-26 | 0.2 | 2D 흑백 4톤 필터(7.3) 추가, 전환 연출 갱신 |
 | 2026-11-26 | 0.3 | 2D 카메라 그림자·SSAO 끔, 2D 전용 렌더러 (7.1, 7.4) |
+| 2026-11-30 | 0.4 | 흑백 필터·픽셀 출력·2D 스프라이트 배치 구현 반영 (7.3, 7.3.1) |

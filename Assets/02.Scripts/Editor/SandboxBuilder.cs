@@ -170,6 +170,7 @@ namespace SwitchD.EditorTools
             var dim = root.AddComponent<DimensionObject>();
             dim.collider3D = col;
             dim.model3D = model;
+            dim.sprite2D = Sprite2DKit.BlockSprites(root, min, size, Sprite2DKit.StyleFor(material)); // 2D 도트 외형
             return root;
         }
 
@@ -222,6 +223,7 @@ namespace SwitchD.EditorTools
             Part(visual, PrimitiveType.Cube, "FacingMark", new Vector3(0f, 1.15f, 0.34f), new Vector3(0.25f, 0.12f, 0.06f), m.PlayerScarf);
 
             controller.visualRoot = visual.transform;
+            Sprite2DKit.EnsurePlayerSprite(go);
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, PlayerPrefabPath);
             Object.DestroyImmediate(go);
@@ -236,6 +238,7 @@ namespace SwitchD.EditorTools
                 var root = scope.prefabContentsRoot;
                 if (root.GetComponent<DepthSnapper>() == null) root.AddComponent<DepthSnapper>();
                 if (root.GetComponent<SwitchValidator>() == null) root.AddComponent<SwitchValidator>();
+                Sprite2DKit.EnsurePlayerSprite(root);
             }
         }
 
@@ -308,9 +311,8 @@ namespace SwitchD.EditorTools
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 500f;
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.55f, 0.45f, 0.85f); // 판타지 쪽 하늘색 (임시)
-            // 임시: 도트 스프라이트가 생기기 전까지 3D 모델도 2D 카메라로 그림
-            cam.cullingMask = (1 << GameLayers.View2D) | (1 << GameLayers.View3D);
+            cam.backgroundColor = new Color(0.92f, 0.92f, 0.92f); // 하늘 = 4톤 중 가장 밝은 톤
+            cam.cullingMask = 1 << GameLayers.View2D;              // 2D는 도트 스프라이트만
             cam.enabled = false;
 
             // 2D: 그림자·후처리·SSAO 없음 (아트 가이드 3.2, TechDesign 7.1)
@@ -320,6 +322,12 @@ namespace SwitchD.EditorTools
             int rendererIndex = Rendering2DSetup.EnsureRenderer2D();
             if (rendererIndex >= 0) camData.SetRenderer(rendererIndex);
             EditorUtility.SetDirty(camData);
+
+            // 480×270 렌더 텍스처 + 정수 배율 출력 + 흑백 4톤 필터 (T39, T54)
+            var pixel = go.GetComponent<PixelRenderTarget>();
+            if (pixel == null) pixel = Undo.AddComponent<PixelRenderTarget>(go);
+            pixel.outputMaterial = Sprite2DKit.FilterMaterial();
+            EditorUtility.SetDirty(pixel);
 
             var follow = go.GetComponent<Camera2DFollow>();
             if (follow == null) follow = Undo.AddComponent<Camera2DFollow>(go);

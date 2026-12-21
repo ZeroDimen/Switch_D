@@ -29,6 +29,7 @@ namespace SwitchD.CameraFX
         ViewModeManager modes;
         AudioSource audioSource;
         Renderer[] playerRenderers = new Renderer[0];
+        SpriteRenderer[] playerSprites = new SpriteRenderer[0];
         MaterialPropertyBlock block;
         float shakeTimer, flashTimer;
         static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
@@ -47,6 +48,8 @@ namespace SwitchD.CameraFX
             var player = Object.FindAnyObjectByType<PlayerController>();
             if (player != null && player.visualRoot != null)
                 playerRenderers = player.visualRoot.GetComponentsInChildren<Renderer>();
+            if (player != null)
+                playerSprites = player.GetComponentsInChildren<SpriteRenderer>(true);
             block = new MaterialPropertyBlock();
         }
 
@@ -103,6 +106,9 @@ namespace SwitchD.CameraFX
                     }
                     else r.SetPropertyBlock(null);
                 }
+                // 2D 도트는 흑백이라 색 대신 깜빡임(보였다 안 보였다)으로 표시
+                foreach (var s in playerSprites)
+                    if (s != null) s.enabled = !on;
             }
         }
 

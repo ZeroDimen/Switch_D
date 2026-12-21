@@ -177,7 +177,7 @@ namespace SwitchD.EditorTools
             climb.center = new Vector3(0f, 3f, 0f);
             climb.size = new Vector3(0.7f, 6f, 2f);
             Visual(vine, "Vine3D", GameLayers.View3D, new Vector3(ox + 9.8f, 0f, 11.2f), new Vector3(0.2f, 6f, 1.6f), m.Vine);
-            Visual(vine, "Vine2D", GameLayers.View2D, new Vector3(ox + 9.3f, 0f, Marker2DDepth), new Vector3(0.7f, 6f, 0.05f), m.Vine);
+            Sprite2DKit.Tiled(vine, "Vine2D", Sprite2DKit.Load("T_Vine"), new Vector3(ox + 9f, 0f, Marker2DDepth), new Vector2(1f, 6f), Sprite2DKit.OrderMarker);
 
             // 납작한 계단: 3D에서는 깊이가 제각각, 2D에서는 2칸씩 오르는 계단
             B(r, ox, "Stair_1_Back", 12, 6, 6, 2, 2, 2, m.Piece);     // 윗면 8,  z  6~8
@@ -218,7 +218,7 @@ namespace SwitchD.EditorTools
             zone.center = new Vector3(1.5f, 1.5f, 0f);
             zone.size = new Vector3(3f, 3f, 18f);
             Visual(zoneGo, "Floor3D", GameLayers.View3D, new Vector3(ox + 16f, 0f, 4f), new Vector3(3f, 0.04f, 4f), m.NoSwitch);
-            Visual(zoneGo, "Marker2D", GameLayers.View2D, new Vector3(ox + 16f, -0.3f, Marker2DDepth), new Vector3(3f, 0.3f, 0.05f), m.NoSwitch);
+            Sprite2DKit.Tiled(zoneGo, "Marker2D", Sprite2DKit.Load("T_Rune"), new Vector3(ox + 16f, -0.25f, Marker2DDepth), new Vector2(3f, 0.25f), Sprite2DKit.OrderMarker);
 
             ox += width;
             return r;
@@ -308,32 +308,12 @@ namespace SwitchD.EditorTools
             }
             bed.AddComponent<ViewOnlyVisual>().showIn2D = false;
 
-            // 2D: 가시 덤불 실루엣 (몸통 + 위쪽·옆쪽 가시). 맨 앞 깊이에 표시
-            var thorns = new GameObject("Thorns2D");
+            // 2D: 가시 덤불 도트 (채움 + 윗줄 가시). 맨 앞 깊이에 표시
+            var thorns = new GameObject("Thorns2D") { layer = GameLayers.View2D };
             thorns.transform.SetParent(go.transform, false);
-            const float spike = 0.42f;                 // 회전한 정사각형(마름모) 크기
-            float bodyTop = h - spike * 0.7f;
-            Visual(thorns, "Body", GameLayers.View2D, new Vector3(ox + x + 0.1f, 0f, Marker2DDepth), new Vector3(w - 0.2f, bodyTop, 0.05f), m.Thorn);
-            for (float sx = 0.25f; sx <= w - 0.2f; sx += 0.5f)
-                Spike(thorns, new Vector3(ox + x + sx, bodyTop, Marker2DDepth), spike, m.Thorn);
-            for (float sy = 0.5f; sy < bodyTop; sy += 0.7f)
-            {
-                Spike(thorns, new Vector3(ox + x + 0.1f, sy, Marker2DDepth), spike * 0.8f, m.Thorn);
-                Spike(thorns, new Vector3(ox + x + w - 0.1f, sy, Marker2DDepth), spike * 0.8f, m.Thorn);
-            }
-        }
-
-        /// <summary>2D용 가시 하나 (z축으로 45° 돌린 얇은 정사각형 = 마름모).</summary>
-        static void Spike(GameObject parent, Vector3 center, float size, Material mat)
-        {
-            var v = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            v.name = "Spike";
-            v.layer = GameLayers.View2D;
-            Object.DestroyImmediate(v.GetComponent<Collider>());
-            v.transform.SetParent(parent.transform, false);
-            v.transform.SetPositionAndRotation(center + new Vector3(0f, 0f, 0.025f), Quaternion.Euler(0f, 0f, 45f));
-            v.transform.localScale = new Vector3(size, size, 0.05f);
-            v.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            var front = new Vector3(ox + x, 0f, Marker2DDepth);
+            if (h > 1f) Sprite2DKit.Tiled(thorns, "Fill", Sprite2DKit.Load("T_Thorn_Fill"), front, new Vector2(w, h - 1f), Sprite2DKit.OrderMarker);
+            Sprite2DKit.Tiled(thorns, "Top", Sprite2DKit.Load("T_Thorn_Top"), front + Vector3.up * Mathf.Max(0f, h - 1f), new Vector2(w, Mathf.Min(1f, h)), Sprite2DKit.OrderMarker);
         }
 
         /// <summary>그림자 순찰자 (H2): 2D에서만 위험한 1×1 그림자가 x1~x2를 왕복. 3D에서는 깊이 z의 비둘기.</summary>
@@ -357,7 +337,7 @@ namespace SwitchD.EditorTools
 
             var pigeon = Visual(go, "Pigeon3D", GameLayers.View3D, new Vector3(ox + x1 - 0.2f, 0f, z - 0.2f), new Vector3(0.4f, 0.35f, 0.4f), m.Pigeon);
             pigeon.AddComponent<ViewOnlyVisual>().showIn2D = false;
-            Visual(go, "Shadow2D", GameLayers.View2D, new Vector3(ox + x1 - 0.5f, 0f, Marker2DDepth), new Vector3(1f, 1f, 0.05f), m.Shadow);
+            Sprite2DKit.Tiled(go, "Shadow2D", Sprite2DKit.Load("T_Shadow"), new Vector3(ox + x1 - 0.5f, 0f, Marker2DDepth), Vector2.one, Sprite2DKit.OrderMarker);
         }
 
         // ==================================================================
@@ -392,6 +372,7 @@ namespace SwitchD.EditorTools
             var d = block.GetComponent<DimensionObject>();
             d.solidIn2D = false;
             d.visibleIn2D = false;
+            if (d.sprite2D != null) { Object.DestroyImmediate(d.sprite2D); d.sprite2D = null; } // 2D에는 없음
             return block;
         }
 

@@ -1,0 +1,21 @@
+{
+    "name": "SwitchD.StageSetup.Editor",
+    "rootNamespace": "SwitchD.EditorTools",
+    "references": [
+        "SwitchD",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor",
+        "Unity.ResourceManager"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

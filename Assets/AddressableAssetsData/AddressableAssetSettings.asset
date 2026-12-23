@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 468a46d0ae32c3544b7d98094e6448a9, type: 3}
   m_Name: AddressableAssetSettings
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetSettings
-  m_DefaultGroup: 16e9e95654b3bbf4fb7c536e51ba4648
+  m_DefaultGroup: d553c3f272f89814fad2a4bbe3277afa
   m_currentHash:
     serializedVersion: 2
-    Hash: 5e2795e89817e83e9e336befee39620e
+    Hash: 00000000000000000000000000000000
   m_ExtractTypeTreeData: 0
   m_OptimizeCatalogSize: 0
-  m_BuildRemoteCatalog: 0
+  m_BuildRemoteCatalog: 1
   m_CatalogRequestsTimeout: 0
   m_DisableCatalogUpdateOnStart: 0
   m_InternalIdNamingMode: 0
@@ -53,10 +53,10 @@ MonoBehaviour:
   m_CheckForContentUpdateRestrictionsOption: 0
   m_MonoScriptBundleCustomNaming: 
   m_RemoteCatalogBuildPath:
-    m_Id: 
+    m_Id: 1cc65125e7f2ca0438197679fbbe1dfc
   m_RemoteCatalogLoadPath:
-    m_Id: 
-  m_ContentStateBuildPathProfileVariableName: 
+    m_Id: 44fd54bc3c5c64044a738211ef77bf23
+  m_ContentStateBuildPathProfileVariableName: <default settings path>
   m_CustomContentStateBuildPath: 
   m_ContentStateBuildPath: 
   m_BuildAddressablesWithPlayerBuild: 0
@@ -64,6 +64,8 @@ MonoBehaviour:
   m_GroupAssets:
   - {fileID: 11400000, guid: 06a078cd96e756e49b386cc80ec4c602, type: 2}
   - {fileID: 11400000, guid: 7a165174f56b5b649a3e8b210ef9445d, type: 2}
+  - {fileID: 11400000, guid: 7263fb4d8b13b614b8024ae8f419feee, type: 2}
+  - {fileID: 11400000, guid: 341d66ad6dc92964f8ce3a01b27a2ec5, type: 2}
   m_BuildSettings:
     m_LogResourceManagerExceptions: 1
     m_BundleBuildPath: Temp/com.unity.addressables/AssetBundles

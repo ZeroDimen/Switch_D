@@ -26,6 +26,11 @@ namespace SwitchD.EditorTools
         const string GroupName = "Stages";
         const string Title = "Switch_D";
 
+        // 주소가 '_'로 시작하는 에셋은 I 창(DownloadWindow)에 표시하지 않는다
+        const string AnchorAddress = "_ScriptAnchor";
+        const string AnchorPath = "Assets/03.Prefabs/_ScriptAnchor.prefab";
+        const string AnchorGroupName = "SharedScripts";
+
         [MenuItem("Switch_D/스테이지 2 이후를 Addressable로 변환", priority = 22)]
         public static void Convert()
         {
@@ -63,7 +68,7 @@ namespace SwitchD.EditorTools
             }
 
             // 3) 원격 그룹 등록 (방마다 번들 하나)
-            var group = GetOrCreateGroup(settings);
+            var group = GetOrCreateGroup(settings, GroupName);
             var stages = new List<StageStreamer.Stage>();
             foreach (var room in remote)
             {
@@ -76,6 +81,7 @@ namespace SwitchD.EditorTools
                     position = room.transform.position,
                 });
             }
+            UpdateScriptAnchor(settings);
             settings.SetDirty(AddressableAssetSettings.ModificationEvent.BatchModification, null, true, true);
 
             // 4) 씬 정리
@@ -100,13 +106,66 @@ namespace SwitchD.EditorTools
             Alert($"방 {stages.Count}개를 옮겼습니다.\n\n이제 Addressables Groups 창에서\nBuild > New Build > Default Build Script 를 실행하세요.");
         }
 
+        /// <summary>
+        /// Addressable 프리팹이 쓰는 스크립트를 모두 붙인 빈 프리팹을 만들어 항상 함께 빌드되게 한다.
+        ///
+        /// Addressables는 빌드에 포함된 스크립트 목록을 monoscripts 번들 하나에 담는데, 그룹에 넣은 방에 따라 목록이 달라지면
+        /// 이 번들도 바뀐다. 게임 도중에는 이미 불러온 예전 번들과 충돌해 새 번들을 불러오지 못하고, 새 방의 스크립트가 빠진다.
+        /// 이 프리팹이 있으면 어떤 방을 넣고 빼도 목록이 항상 같아서 번들이 바뀌지 않는다.
+        /// 새 스크립트를 쓰는 프리팹을 추가했다면 이 메뉴를 다시 실행하고 게임(.exe)도 다시 빌드한다.
+        /// </summary>
+        [MenuItem("Switch_D/Addressable 스크립트 묶음 갱신", priority = 23)]
+        public static void UpdateScriptAnchorMenu()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) { Alert("플레이 모드를 끄고 실행하세요."); return; }
+
+            var settings = AddressableAssetSettingsDefaultObject.Settings;
+            if (settings == null) { Alert("Addressables 설정이 없습니다. Groups 창에서 먼저 만드세요."); return; }
+
+            int count = UpdateScriptAnchor(settings);
+            settings.SetDirty(AddressableAssetSettings.ModificationEvent.BatchModification, null, true, true);
+            AssetDatabase.SaveAssets();
+            Alert(count > 0
+                ? $"스크립트 {count}종류를 묶었습니다.\n\n이제 Addressables를 빌드하세요."
+                : "스크립트를 쓰는 프리팹을 찾지 못했습니다.");
+        }
+
+        static int UpdateScriptAnchor(AddressableAssetSettings settings)
+        {
+            // 방 프리팹은 지금 그룹에서 빠져 있어도 모두 포함한다
+            var paths = AssetDatabase.IsValidFolder(PrefabFolder)
+                ? AssetDatabase.FindAssets("t:Prefab", new[] { PrefabFolder }).Select(AssetDatabase.GUIDToAssetPath).ToList()
+                : new List<string>();
+            foreach (var g in settings.groups)
+                if (g != null) paths.AddRange(g.entries.Select(e => e.AssetPath).Where(p => p.EndsWith(".prefab")));
+
+            var types = paths.Distinct().Where(p => p != AnchorPath)
+                .Select(p => AssetDatabase.LoadAssetAtPath<GameObject>(p)).Where(go => go != null)
+                .SelectMany(go => go.GetComponentsInChildren<MonoBehaviour>(true)).Where(mb => mb != null)
+                .Select(mb => mb.GetType()).Distinct().OrderBy(t => t.FullName, System.StringComparer.Ordinal).ToList();
+            if (types.Count == 0) return 0;
+
+            var anchor = new GameObject(AnchorAddress);
+            anchor.SetActive(false); // 불러오더라도 아무 동작도 하지 않게
+            foreach (var type in types)
+                if (anchor.GetComponent(type) == null) anchor.AddComponent(type);
+            PrefabUtility.SaveAsPrefabAsset(anchor, AnchorPath, out bool ok);
+            Object.DestroyImmediate(anchor);
+            if (!ok) { Debug.LogError($"[Switch_D] {AnchorPath}을(를) 저장하지 못했습니다."); return 0; }
+
+            var group = GetOrCreateGroup(settings, AnchorGroupName);
+            settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(AnchorPath), group).SetAddress(AnchorAddress);
+            Debug.Log($"[Switch_D] 스크립트 묶음 갱신: {string.Join(", ", types.Select(t => t.Name))}");
+            return types.Count;
+        }
+
         static string PathOf(Room room) => $"{PrefabFolder}/{room.name}.prefab";
 
-        static AddressableAssetGroup GetOrCreateGroup(AddressableAssetSettings settings)
+        static AddressableAssetGroup GetOrCreateGroup(AddressableAssetSettings settings, string name)
         {
-            var group = settings.FindGroup(GroupName);
+            var group = settings.FindGroup(name);
             if (group == null)
-                group = settings.CreateGroup(GroupName, false, false, true, null,
+                group = settings.CreateGroup(name, false, false, true, null,
                     typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
 
             var schema = group.GetSchema<BundledAssetGroupSchema>();

@@ -1,0 +1,188 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8883126202530075884
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3090633822286016914}
+  - component: {fileID: 7353850067991664117}
+  - component: {fileID: 2438539995964128381}
+  - component: {fileID: 4639739434475360298}
+  - component: {fileID: 8138827618887713582}
+  - component: {fileID: 5376501241138652637}
+  - component: {fileID: 8319703154120573187}
+  - component: {fileID: 4713017205270740752}
+  - component: {fileID: 3130615728734730207}
+  - component: {fileID: 2779831981118297672}
+  m_Layer: 0
+  m_Name: _ScriptAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &3090633822286016914
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8883126202530075884}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7353850067991664117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8883126202530075884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ccfac7e60f232ad409535afba150b26f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SwitchD::SwitchD.World.Climbable2D
+  center: {x: 0, y: 3, z: 0}
+  size: {x: 0.7, y: 6, z: 2}
+--- !u!114 &2438539995964128381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8883126202530075884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1c8ee01ec1cd62142ac0bf3eead53ff5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SwitchD::SwitchD.World.DimensionObject
+  solidIn3D: 1
+  solidIn2D: 1
+  visibleIn2D: 1
+  collider3D: {fileID: 0}
+  model3D: {fileID: 0}
+  sprite2D: {fileID: 0}
+--- !u!114 &4639739434475360298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8883126202530075884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b195ef17642d29343a8c17ede179df95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SwitchD::SwitchD.World.Hazard
+  activeIn2D: 1
+  activeIn3D: 0
+  center: {x: 0, y: 0.5, z: 0}
+  size: {x: 1, y: 1, z: 1}
+  forgiveness: 0.1
+--- !u!114 &8138827618887713582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8883126202530075884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e3ff4571866e3947b907b4eca0ef199, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SwitchD::SwitchD.World.NoSwitchZone
+  center: {x: 1.5, y: 1.5, z: 0}
+  size: {x: 3, y: 3, z: 16}
+--- !u!114 &5376501241138652637
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8883126202530075884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f1ff714a22378d4193ff6bcd98953f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SwitchD::SwitchD.World.Patroller
+  pointA: {x: 0, y: 0, z: 0}
+  pointB: {x: 5, y: 0, z: 0}
+  speed: 2.5
+  waitTime: 0.3
+--- !u!65 &8319703154120573187
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8883126202530075884}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &4713017205270740752
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8883126202530075884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cffdd2b81b55dd24a92a3ae45e8529ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SwitchD::SwitchD.World.PushableBox
+  pushDelay: 0.15
+  moveDuration: 0.2
+  step: 1
+--- !u!114 &3130615728734730207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8883126202530075884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da17de373866f4049a44eb44fe441d5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SwitchD::SwitchD.World.Room
+  title: "\uBC29"
+  hint: 
+  spawnPoint: {fileID: 0}
+  boundsCenter: {x: 10, y: 5, z: 0}
+  boundsSize: {x: 20, y: 40, z: 24}
+--- !u!114 &2779831981118297672
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8883126202530075884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abebeb980f5c89548b22c2cf760faa9e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SwitchD::SwitchD.World.ViewOnlyVisual
+  showIn3D: 1
+  showIn2D: 1
